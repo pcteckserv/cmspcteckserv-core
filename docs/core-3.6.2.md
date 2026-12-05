@@ -131,9 +131,12 @@ antiga que exigia literalmente `3.6.1` no painel, incompatível com instalar
 `3.6.2`. O teste `tests/Feature/Admin/RealstateTest.php` passou a usar o leitor
 público `ComposerInstalledPackageReader` para confirmar a versão instalada.
 O caso corrigido passou no Core 3.6.1 e no 3.6.2: 1 teste / 65 asserções em cada
-versão. Não se apresenta esta revalidação dirigida como uma segunda execução
-completa da suite. A primeira repetição coincidiu com a troca de dependências
-do ensaio e foi descartada; o resultado final foi obtido após o Composer terminar.
+versão. Depois da correção, repetiu-se também a suite completa exigida pelo
+AGENTS da MaxiHome: **745 testes e 8626 asserções aprovados**, sem erros,
+falhas ou ignorados, com os mesmos controlos estritos de warnings/notices e
+depreciações. O relatório JUnit final é `maxihome-full-final.xml`. A primeira
+repetição dirigida coincidiu com a troca de dependências do ensaio e foi
+descartada; os resultados finais foram obtidos após o Composer terminar.
 
 A suite completa da CG terminou com 143 testes: 131 aprovados, 12 ignorados
 pelos testes de instalação que exigem configuração adicional, 740 asserções e
