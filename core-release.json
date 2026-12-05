@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "version": "3.6.1",
+    "version": "3.6.2",
     "files": {
         "composer.json": "ee340446e4cb4b59fcc69d7ad0fda0e32b67fce1a3d444a9c7974096b0e49efc",
         "config/cms-backups.php": "2053e7387404ca58c97a931c9ae7027ec8d049660d19fa89bb180857efb67662",
@@ -321,7 +321,7 @@
         "src/Seo/Support/Facades/Seo.php": "5daf26ed0ba9b19fcc23fb89f4d35c28a92efa12fdff862d9b68c602b06207c1",
         "src/Seo/Support/SeoRegistry.php": "e44622a1019191970215dfd38fe6817f7efac6009e3ceffa717f5dc75bdf8c15",
         "src/Seo/Support/TemplateVariableResolver.php": "0941a20c9a1e1755b701e5750a6705eae6da2065a30139f19bafe24c8be87493",
-        "src/Services/Auth/CompleteAdminLogin.php": "700638ca757defc250b0f201804febaa76f09ac4477cefaf96fee6be64a0f3b7",
+        "src/Services/Auth/CompleteAdminLogin.php": "29f82732622af1792bd5b19bc3e77392cf3648393ab0d628946194a80e3a3f0a",
         "src/Services/Auth/LegacyTwoFactorMigration.php": "396f3485b2a97f1c71cb9b3706f2042080eb706e1f73af6a925f43b8a9f1594b",
         "src/Services/Auth/PendingTwoFactorLogin.php": "4189298e60fbf33b3807a4c790cbd7a725eb7f0385e49548a520fa23be80c80b",
         "src/Services/Auth/TwoFactorManager.php": "141b742bb54f45a3e15d3769dcd8ef8f2c3296d90b0f52a2deb2c2a5387c793f",

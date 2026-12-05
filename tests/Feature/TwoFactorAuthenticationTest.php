@@ -126,6 +126,46 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertNull($manager->verify($user, $code));
     }
 
+    public function test_asset_guardado_pelo_visitante_nao_e_o_destino_depois_do_duplo_fator(): void
+    {
+        \Illuminate\Support\Facades\Route::middleware(['web', 'auth'])->get('/admin/realstate/assets/workspace.js', fn () => response('script'))->name('admin.realstate.assets.workspace.js');
+        $user = $this->user();
+        $factor = $this->enabled($user);
+        $this->get('/admin/realstate/assets/workspace.js?v=regression')->assertRedirect(route('login'));
+        $this->assertStringContainsString('/assets/workspace.js', session('url.intended'));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'Atual-segura-123'])->assertRedirect(route('two-factor.challenge'));
+        $this->post(route('two-factor.verify'), ['two_factor_code' => $this->code($factor)])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($user);
+        $this->assertNull(session('url.intended'));
+    }
+
+    public function test_destinos_nao_paginas_e_externos_sao_recusados_no_login_sem_duplo_fator(): void
+    {
+        $user = $this->user();
+        foreach (['/admin/realstate/assets/workspace.js?v=1', '/admin/%61ssets/app.css', 'https://example.test/admin', '//example.test/admin', '/login', '/nao-existe', ['invalid']] as $target) {
+            Auth::forgetGuards();
+            $this->flushSession();
+            $this->withSession(['url.intended' => $target])->post(route('login.store'), ['email' => $user->email, 'password' => 'Atual-segura-123'])->assertRedirect(route('admin.dashboard'));
+            $this->assertAuthenticatedAs($user);
+            $this->assertNull(session('url.intended'));
+        }
+    }
+
+    public function test_login_preserva_uma_pagina_administrativa_valida_com_pesquisa(): void
+    {
+        $user = $this->user();
+        $target = route('admin.profile.edit').'?tab=security';
+        $this->withSession(['url.intended' => $target])->post(route('login.store'), ['email' => $user->email, 'password' => 'Atual-segura-123'])->assertRedirect($target);
+    }
+
+    public function test_login_preserva_o_destino_quando_o_cms_esta_numa_subpasta(): void
+    {
+        $user = $this->user();
+        $target = 'http://localhost/cms/admin/profile?tab=security';
+        $this->withServerVariables(['SCRIPT_NAME' => '/cms/index.php', 'SCRIPT_FILENAME' => '/var/www/cms/index.php'])
+            ->withSession(['url.intended' => $target])->post('/cms/login', ['email' => $user->email, 'password' => 'Atual-segura-123'])->assertRedirect($target);
+    }
+
     public function test_codigo_de_recuperacao_e_de_utilizacao_unica_no_login(): void
     {
         $user = $this->user();
