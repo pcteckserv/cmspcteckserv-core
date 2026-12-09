@@ -1,5 +1,9 @@
 # CMS PCTECKSERV — Core 3
 
+Core **3.7.0**: gestor de cronjobs em Sistema, com horários e pausa por tarefa,
+histórico e processamento da fila a partir de um único cron por minuto.
+[Configuração e API dos plugins](docs/CRONJOBS.md) · [Notas da versão](docs/core-3.7.0.md).
+
 Core **3.6.0**: taxas de IVA configuráveis em Opções gerais, sem taxas implícitas nem recálculo histórico. [API e comportamento](docs/core-3.6.0.md).
 
 Core **3.4.0**: aviso de segurança no Dashboard para administradores sem autenticação de dois fatores confirmada, com ligação direta à configuração do perfil. [Comportamento e validação](docs/core-3.4.0.md).

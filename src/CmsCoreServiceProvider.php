@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Pcteckserv\CmsCore\ActivityLog\ActivityLogger;
 use Pcteckserv\CmsCore\ActivityLog\Contracts\ActivityLoggerContract;
@@ -74,6 +73,8 @@ class CmsCoreServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/cms-core.php', 'cms-core');
         $this->mergeConfigFrom(__DIR__.'/../config/cms-backups.php', 'cms-backups');
         $this->mergeConfigFrom(__DIR__.'/../config/cms-plugins.php', 'cms-plugins');
+        $this->mergeConfigFrom(__DIR__.'/../config/cms-cron.php', 'cms-cron');
+        $this->app->singleton(\Pcteckserv\CmsCore\Services\Cron\CronRegistry::class);
         $this->app->scoped(CountryCatalog::class);
         $this->app->singleton(PermissionRegistry::class);
         $this->app->singleton(AdminMenuRegistry::class);
@@ -160,20 +161,42 @@ class CmsCoreServiceProvider extends ServiceProvider
                 OptimizeMediaCommand::class,
                 PruneActivityLogsCommand::class,
                 RunDueBackupsCommand::class,
+                \Pcteckserv\CmsCore\Console\ProcessCronQueueCommand::class,
                 SyncPluginsCommand::class,
                 SyncPermissionsCommand::class,
                 SyncVersionsCommand::class,
             ]);
 
-            Schedule::command('cms:backup:run-due')->everyMinute()->withoutOverlapping();
-            Schedule::command('cms:backup:cleanup')->dailyAt('03:30')->withoutOverlapping();
-            Schedule::command('cms-core:activity-logs:prune')->dailyAt('03:45')
+        }
+
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule): void {
+            $schedule->command('cms:backup:run-due')->everyMinute()->withoutOverlapping();
+            $schedule->command('cms:backup:cleanup')->dailyAt('03:30')->withoutOverlapping();
+            $schedule->command('cms-core:activity-logs:prune')->dailyAt('03:45')
                 ->timezone(config('cms-core.admin_timezone', 'Europe/Lisbon'))->withoutOverlapping();
-            Schedule::call(fn () => app(MaintenanceModeManager::class)->applySchedule())
+            $schedule->call(fn () => app(MaintenanceModeManager::class)->applySchedule())
                 ->name('cms-maintenance-schedule')
                 ->everyMinute()
                 ->withoutOverlapping();
-        }
+        });
+        $this->app->booted(function (): void {
+            $schedule = $this->app->make(\Illuminate\Console\Scheduling\Schedule::class);
+            $schedule->command('cms:queue:process')->everyMinute()->withoutOverlapping(120)->runInBackground();
+            $registry = $this->app->make(\Pcteckserv\CmsCore\Services\Cron\CronRegistry::class);
+            $registry->adopt($schedule);
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\CommandStarting::class, function ($event): void {
+            if (in_array($event->command, ['schedule:run', 'schedule:finish'], true)) {
+                $registry = app(\Pcteckserv\CmsCore\Services\Cron\CronRegistry::class);
+                $registry->adopt(app(\Illuminate\Console\Scheduling\Schedule::class));
+                if ($event->command === 'schedule:run') {
+                    $registry->heartbeat();
+                }
+            }
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFailed::class, function ($event): void {
+            app(\Pcteckserv\CmsCore\Services\Cron\CronRegistry::class)->failed($event->task);
+        });
     }
 
     private function registerCorePermissions(): void
@@ -231,6 +254,8 @@ class CmsCoreServiceProvider extends ServiceProvider
             'consent.publish' => ['label' => 'Publicar configuração de consentimentos', 'group' => 'Consentimentos'],
             'queues.view' => ['label' => 'Ver tarefas em segundo plano', 'group' => 'Tarefas'],
             'queues.manage' => ['label' => 'Gerir tarefas em segundo plano', 'group' => 'Tarefas'],
+            'core.cronjobs.view' => ['label' => 'Consultar cronjobs', 'group' => 'Cronjobs'],
+            'core.cronjobs.manage' => ['label' => 'Configurar horários e pausar cronjobs', 'group' => 'Cronjobs'],
             'updates.view' => ['label' => 'Ver atualizações', 'group' => 'Atualizações'],
             'updates.manage' => ['label' => 'Executar atualizações', 'group' => 'Atualizações'],
             'plugins.view' => ['label' => 'Ver plugins', 'group' => 'Plugins'],

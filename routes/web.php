@@ -147,6 +147,8 @@ Route::middleware('web')->group(function (): void {
             Route::get('/laravel-commands', [ArtisanCommandsController::class, 'index'])->name('laravel-commands.index');
             Route::post('/laravel-commands/{command}/run', [ArtisanCommandsController::class, 'run'])->name('laravel-commands.run');
             Route::get('/queues', QueueDashboardController::class)->name('queues.dashboard');
+            Route::get('/cronjobs', [\Pcteckserv\CmsCore\Http\Controllers\Admin\CronjobsController::class, 'index'])->name('cronjobs.index');
+            Route::put('/cronjobs/{key}', [\Pcteckserv\CmsCore\Http\Controllers\Admin\CronjobsController::class, 'update'])->where('key', '[a-f0-9]{64}')->name('cronjobs.update');
             Route::post('/queues/work-once', [QueueDashboardController::class, 'workOnce'])->name('queues.work-once');
             Route::post('/queues/restart', [QueueDashboardController::class, 'restart'])->name('queues.restart');
             Route::post('/queues/failed/retry-all', [QueueDashboardController::class, 'retryAll'])->name('queues.failed.retry-all');

@@ -102,8 +102,8 @@
                         @endcan
                     </div>
                 @endcanany
-                @canany(['core.activity-logs.view', 'backups.view', 'queues.view', 'core.laravel-commands.view', 'updates.view', 'plugins.view'])
-                    @php($systemMenuOpen = request()->routeIs('admin.activity-logs.*') || request()->routeIs('admin.backups.*') || request()->routeIs('admin.queues.*') || request()->routeIs('admin.laravel-commands.*') || request()->routeIs('admin.updates.*') || request()->routeIs('admin.plugins.*'))
+                @canany(['core.activity-logs.view', 'backups.view', 'queues.view', 'core.cronjobs.view', 'core.laravel-commands.view', 'updates.view', 'plugins.view'])
+                    @php($systemMenuOpen = request()->routeIs('admin.activity-logs.*') || request()->routeIs('admin.backups.*') || request()->routeIs('admin.queues.*') || request()->routeIs('admin.cronjobs.*') || request()->routeIs('admin.laravel-commands.*') || request()->routeIs('admin.updates.*') || request()->routeIs('admin.plugins.*'))
                     <button
                         @class(['nav-link cms-sidebar-menu-toggle text-start', 'active' => $systemMenuOpen])
                         type="button"
@@ -123,6 +123,9 @@
                         @endcan
                         @can('queues.view')
                             <a @class(['nav-link', 'active' => request()->routeIs('admin.queues.*')]) aria-current="{{ request()->routeIs('admin.queues.*') ? 'page' : 'false' }}" href="{{ route('admin.queues.dashboard') }}">Tarefas</a>
+                        @endcan
+                        @can('core.cronjobs.view')
+                            <a @class(['nav-link', 'active' => request()->routeIs('admin.cronjobs.*')]) href="{{ route('admin.cronjobs.index') }}">Cronjobs</a>
                         @endcan
                         @can('core.laravel-commands.view')
                             <a @class(['nav-link', 'active' => request()->routeIs('admin.laravel-commands.*')]) aria-current="{{ request()->routeIs('admin.laravel-commands.*') ? 'page' : 'false' }}" href="{{ route('admin.laravel-commands.index') }}">Comandos Laravel</a>
