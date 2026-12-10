@@ -60,5 +60,8 @@ completa tem 13 testes aprovados.
 
 O relatório final regista também o build final da MaxiHome.
 Nenhuma dependência, ambiente ou dado dos sites originais foi alterado.
-A inspeção visual em desktop e móvel está pendente por indisponibilidade da
-ligação ao navegador. A versão ainda não foi publicada nem instalada em produção.
+A inspeção visual em desktop e móvel não foi executada por indisponibilidade da
+ligação ao navegador. Em 10/12/2026, após comunicação deste limite, o utilizador
+autorizou explicitamente o commit, a tag e o envio. Esta autorização permite a
+publicação com esse limite registado; não constitui um teste visual aprovado.
+A publicação Git não instala a versão em produção.
