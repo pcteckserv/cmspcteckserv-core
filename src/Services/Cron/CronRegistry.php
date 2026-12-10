@@ -135,7 +135,6 @@ class CronRegistry
     {
         if ($this->ready()) {
             DB::table('cms_cron_heartbeats')->updateOrInsert(['id' => 1], ['seen_at' => now()]);
-            DB::table('cms_cron_runs')->where('started_at', '<', now()->subDays(30))->delete();
         }
     }
 

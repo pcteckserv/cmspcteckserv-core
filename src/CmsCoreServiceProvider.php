@@ -28,6 +28,7 @@ use Pcteckserv\CmsCore\Console\MaintenanceOnCommand;
 use Pcteckserv\CmsCore\Console\MaintenanceStatusCommand;
 use Pcteckserv\CmsCore\Console\OptimizeMediaCommand;
 use Pcteckserv\CmsCore\Console\PruneActivityLogsCommand;
+use Pcteckserv\CmsCore\Console\PruneTechnicalLogsCommand;
 use Pcteckserv\CmsCore\Console\RunDueBackupsCommand;
 use Pcteckserv\CmsCore\Console\SyncPermissionsCommand;
 use Pcteckserv\CmsCore\Console\SyncPluginsCommand;
@@ -160,6 +161,7 @@ class CmsCoreServiceProvider extends ServiceProvider
                 MaintenanceStatusCommand::class,
                 OptimizeMediaCommand::class,
                 PruneActivityLogsCommand::class,
+                PruneTechnicalLogsCommand::class,
                 RunDueBackupsCommand::class,
                 \Pcteckserv\CmsCore\Console\ProcessCronQueueCommand::class,
                 SyncPluginsCommand::class,
@@ -172,6 +174,7 @@ class CmsCoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule): void {
             $schedule->command('cms:backup:run-due')->everyMinute()->withoutOverlapping();
             $schedule->command('cms:backup:cleanup')->dailyAt('03:30')->withoutOverlapping();
+            $schedule->command('cms:logs:prune')->hourly()->withoutOverlapping(60);
             $schedule->command('cms-core:activity-logs:prune')->dailyAt('03:45')
                 ->timezone(config('cms-core.admin_timezone', 'Europe/Lisbon'))->withoutOverlapping();
             $schedule->call(fn () => app(MaintenanceModeManager::class)->applySchedule())

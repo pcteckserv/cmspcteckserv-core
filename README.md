@@ -1,5 +1,12 @@
 # CMS PCTECKSERV — Core 3
 
+Core **3.8.1**: limpeza horária dos registos técnicos do cron e dos sinais dos
+backups, com retenção predefinida de dois dias e preservação do último estado.
+[Retenção e atualização](docs/core-3.8.1.md).
+
+Core **3.8.0**: ajuda junto de «Ver site» no cabeçalho, sem balão inferior,
+e temas Claro/Escuro/Sistema. [Comportamento e validação](docs/core-3.8.0.md).
+
 Core **3.7.1**: backups sempre assíncronos, sem cópia local de reserva no modo
 Apenas remoto, retenção limitada das cópias após falha e comando `config:clear`
 no painel. [Comportamento e atualização](docs/core-3.7.1.md).

@@ -2,6 +2,7 @@
 
 return [
     'php_binary' => env('CMS_CRON_PHP_BINARY', '/usr/local/bin/php'),
+    'log_retention_days' => env('CMS_CRON_LOG_RETENTION_DAYS', 2),
     'queue' => [
         'enabled' => env('CMS_CRON_QUEUE_ENABLED', true),
         'max_time' => 45,
@@ -13,6 +14,7 @@ return [
         'cms:queue:process' => 'Processar tarefas pendentes',
         'cms:backup:run-due' => 'Backups agendados',
         'cms:backup:cleanup' => 'Limpeza de backups',
+        'cms:logs:prune' => 'Limpeza de registos técnicos',
         'cms-core:activity-logs:prune' => 'Limpeza de logs de atividade',
         'cms-maintenance-schedule' => 'Manutenção agendada',
         'realstate:payments-reconcile' => 'Reconciliar pagamentos de reservas',

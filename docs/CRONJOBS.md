@@ -2,9 +2,16 @@
 
 O Core 3.7 acrescenta `Sistema → Cronjobs` em `/admin/cronjobs`, abaixo de
 Tarefas. O painel fornece o comando calculado para a instalação, o último sinal
-do agendador, horários, pausa, próxima execução prevista e histórico de 30 dias.
+do agendador, horários, pausa, próxima execução prevista e histórico de execuções.
 As permissões são `core.cronjobs.view` e `core.cronjobs.manage`; o superadmin
 conserva acesso integral. A configuração exige sessão, permissão e CSRF.
+
+A partir do Core 3.8.1, **Limpeza de registos técnicos** (`cms:logs:prune`)
+corre de hora a hora no mesmo cron principal. Mantém dois dias de execuções
+concluídas e sinais dos backups, conservando o último estado de cada tarefa,
+o último sinal e execuções em curso. A retenção é configurável por
+`CMS_CRON_LOG_RETENTION_DAYS`; auditoria e backups têm políticas separadas.
+Consultar [retenção e atualização](core-3.8.1.md).
 
 ## Configuração do alojamento
 
@@ -115,8 +122,9 @@ Um evento não executado por sobreposição não é registado como concluído.
 Eventos em segundo plano só terminam no histórico quando `schedule:finish`
 confirma o resultado. Um processo morto pode deixar uma execução sem fim;
 consultar logs e o estado da fila antes de repetir. O histórico não guarda
-saída de comandos, credenciais ou texto de exceções. Execuções superiores a
-30 dias são eliminadas no sinal seguinte do agendador.
+saída de comandos, credenciais ou texto de exceções. A tarefa horária de limpeza
+aplica a retenção dos registos técnicos, preservando o último estado de cada
+tarefa e os registos sem fim confirmado.
 
 Esta funcionalidade pertence à linha Core 3 / Laravel 13 / PHP 8.3–8.5.
 Não migra Turkesa/StudioFranco para este Core nem altera a linha própria da CG.
