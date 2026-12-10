@@ -41,9 +41,17 @@ document.querySelectorAll('[data-cms-help-widget]').forEach((widget) => {
         return;
     }
 
+    const positionPanel = () => {
+        const anchor = toggle.getBoundingClientRect();
+        const height = Math.min(panel.scrollHeight + 2, window.innerHeight - 32);
+        const below = anchor.bottom + 8;
+        const top = below + height <= window.innerHeight - 16 ? below : Math.max(16, anchor.top - height - 8);
+        panel.style.setProperty('--cms-help-top', `${top}px`);
+    };
     const setOpen = (isOpen) => {
         panel.hidden = ! isOpen;
         toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) positionPanel();
     };
 
     toggle.addEventListener('click', () => {
@@ -56,8 +64,9 @@ document.querySelectorAll('[data-cms-help-widget]').forEach((widget) => {
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !panel.hidden) {
             setOpen(false);
+            toggle.focus();
         }
     });
 
@@ -66,6 +75,10 @@ document.querySelectorAll('[data-cms-help-widget]').forEach((widget) => {
             setOpen(false);
         }
     });
+    document.addEventListener('focusin', (event) => {
+        if (!widget.contains(event.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
 });
 
 document.querySelectorAll('[data-cms-media-copy]').forEach((button) => {

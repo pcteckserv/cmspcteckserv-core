@@ -7,6 +7,7 @@
     <meta name="cms-upload-max-bytes" content="{{ (int)config('cms-core.media.max_size',24576)*1024 }}">
     <meta name="cms-upload-batch-bytes" content="{{ (int)config('cms-core.media.batch_max_size',245760)*1024 }}">
     <title>{{ $title ?? 'Administração' }}</title>
+    @include('cms-core::admin.partials.theme-init')
     <link rel="icon" type="image/png" href="{{ app(\Pcteckserv\CmsCore\Support\SiteOptions::class)->siteIconUrl() }}">
     @vite([
         'vendor/pcteckserv/cms-core/resources/css/admin.scss',
@@ -150,18 +151,21 @@
         <div class="admin-content flex-grow-1">
             <header class="bg-white border-bottom">
                 <div class="container-fluid py-3 d-flex justify-content-between align-items-center gap-3">
-                    <div>
+                    <div class="cms-admin-user">
                         <span class="text-secondary small">Utilizador</span>
                         <div class="fw-semibold">{{ auth()->user()->name }}</div>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="cms-admin-tools d-flex align-items-center gap-2">
                         @php($publicSiteUrl = app(\Pcteckserv\CmsCore\Support\SiteOptions::class)->get('site_url', config('app.url')))
                         @if (is_string($publicSiteUrl) && in_array(strtolower((string) parse_url($publicSiteUrl, PHP_URL_SCHEME)), ['http', 'https'], true))
                             <a class="btn btn-outline-secondary btn-sm" href="{{ $publicSiteUrl }}" target="_blank" rel="noopener noreferrer" title="Abrir o site público num novo separador">
                                 Ver site
                             </a>
                         @endif
+
+                        @include('cms-core::admin.partials.help-widget')
+                        @include('cms-core::admin.partials.theme-menu')
 
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center" type="button" id="cms-profile-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu de perfil" title="Menu de perfil">
@@ -190,7 +194,6 @@
             </main>
         </div>
     </div>
-    @include('cms-core::admin.partials.help-widget')
     @include('cms-core::admin.partials.media-preview-modal')
     @include('cms-core::admin.partials.media-picker-modal')
     @stack('cms-icon-picker-modal')

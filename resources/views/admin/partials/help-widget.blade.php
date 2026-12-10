@@ -1,9 +1,12 @@
 <div class="cms-help-widget" data-cms-help-widget>
-    <div class="cms-help-panel shadow-lg" id="cms-help-panel" data-cms-help-panel hidden>
+    <button class="cms-help-button btn btn-outline-primary btn-sm d-inline-flex align-items-center justify-content-center" type="button" data-cms-help-toggle aria-expanded="false" aria-controls="cms-help-panel" aria-label="Ajuda e contactos" title="Ajuda e contactos">
+        <svg aria-hidden="true" width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Zm0 6v1a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="cms-help-panel shadow-lg" id="cms-help-panel" data-cms-help-panel role="region" aria-labelledby="cms-help-heading" hidden>
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
             <div>
                 <div class="text-secondary small">Assistência</div>
-                <h2 class="h5 mb-0">Contactos PCTECKSERV</h2>
+                <h2 class="h5 mb-0" id="cms-help-heading">Contactos PCTECKSERV</h2>
             </div>
             <button class="btn-close" type="button" data-cms-help-close aria-label="Fechar ajuda"></button>
         </div>
@@ -28,13 +31,4 @@
         </div>
     </div>
 
-    <button
-        class="cms-help-button btn btn-primary shadow"
-        type="button"
-        data-cms-help-toggle
-        aria-expanded="false"
-        aria-controls="cms-help-panel"
-    >
-        Ajuda
-    </button>
 </div>

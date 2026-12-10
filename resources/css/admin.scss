@@ -18,6 +18,51 @@ $link-hover-color: #cf5723;
     --cms-admin-sidebar-hover: #2c3035;
     --cms-admin-sidebar-text: #f7f8fa;
     --cms-admin-text: #1f2933;
+    --cms-admin-surface: #fff;
+    --cms-admin-soft-surface: #f8f9fb;
+}
+
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --cms-admin-body-bg: #171b21;
+    --cms-admin-surface: #21262e;
+    --cms-admin-soft-surface: #292f38;
+    --cms-admin-border: #414955;
+    --cms-admin-muted: #adb5bd;
+    --cms-admin-text: #e6e9ed;
+}
+
+[data-bs-theme="dark"] .admin-shell :is(.bg-white, .bg-light) {
+    background-color: var(--cms-admin-surface) !important;
+}
+
+[data-bs-theme="dark"] .admin-content .table :is(th, td) {
+    color: var(--cms-admin-text);
+}
+
+[data-bs-theme="dark"] .admin-content > main :is(h1, .h3),
+[data-bs-theme="dark"] .card-header {
+    color: var(--cms-admin-text);
+}
+
+[data-bs-theme="dark"] .cms-media-upload-result,
+[data-bs-theme="dark"] .cms-media-dropzone.is-dragging {
+    background: var(--cms-admin-soft-surface);
+}
+
+[data-bs-theme="dark"] .cms-stat small {
+    color: var(--cms-admin-muted);
+}
+
+[data-bs-theme="dark"] .admin-shell .text-secondary {
+    color: var(--cms-admin-muted) !important;
+}
+
+.cms-admin-user { min-width: 0; overflow-wrap: anywhere; }
+.cms-admin-tools { flex-shrink: 0; }
+.cms-theme-menu .dropdown-item.active {
+    color: #202326;
+    background-color: var(--cms-admin-accent);
 }
 
 body {
@@ -281,7 +326,7 @@ form.bg-white.border,
 }
 
 .cms-permission-group {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border: 1px solid var(--cms-admin-border);
     border-radius: .5rem;
     display: flex;
@@ -292,7 +337,7 @@ form.bg-white.border,
 
 .cms-permission-group__header {
     align-items: flex-start;
-    background: #f8f9fb;
+    background: var(--cms-admin-soft-surface);
     border-bottom: 1px solid var(--cms-admin-border);
     display: flex;
     gap: .75rem;
@@ -357,8 +402,8 @@ form.bg-white.border,
 }
 
 .badge.text-bg-light {
-    background-color: #fff !important;
-    color: #202326 !important;
+    background-color: var(--cms-admin-surface) !important;
+    color: var(--cms-admin-text) !important;
 }
 
 .alert {
@@ -386,7 +431,7 @@ form.bg-white.border,
 }
 
 .card-header {
-    background: #fff;
+    background: var(--cms-admin-surface);
     color: #202326;
 }
 
@@ -416,7 +461,7 @@ form.bg-white.border,
 }
 
 .cms-stat {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border: 1px solid rgba(15, 23, 42, .1);
     border-radius: .5rem;
     padding: 1rem;
@@ -434,7 +479,7 @@ form.bg-white.border,
 }
 
 .cms-media-dropzone {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border: 2px dashed #b6c2d1;
     border-radius: .5rem;
     padding: 1.5rem;
@@ -601,7 +646,7 @@ form.bg-white.border,
 }
 
 .cms-media-picker__dialog {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border-radius: .5rem;
     box-shadow: 0 1.25rem 3rem rgba(15, 23, 42, .25);
     max-height: min(46rem, calc(100vh - 2rem));
@@ -686,7 +731,7 @@ form.bg-white.border,
 }
 
 .cms-media-picker__item {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border: 1px solid rgba(15, 23, 42, .1);
     border-radius: .5rem;
     overflow: hidden;
@@ -729,7 +774,7 @@ form.bg-white.border,
 }
 
 .cms-media-preview-modal__dialog {
-    background: #fff;
+    background: var(--cms-admin-surface);
     border-radius: .5rem;
     box-shadow: 0 1.25rem 3rem rgba(15, 23, 42, .28);
     display: flex;
@@ -774,30 +819,26 @@ form.bg-white.border,
 }
 
 .cms-help-widget {
-    bottom: 1.5rem;
-    position: fixed;
-    right: 1.5rem;
-    z-index: 1080;
+    position: relative;
 }
 
 .cms-help-button {
-    border-radius: 999px;
-    font-weight: 600;
-    min-height: 3rem;
-    min-width: 5.5rem;
-    box-shadow: 0 .7rem 1.5rem rgba(244, 117, 60, .26) !important;
+    min-height: 2rem;
 }
 
 .cms-help-panel {
-    background: #fff;
+    background: var(--bs-body-bg);
     border: 1px solid rgba(15, 23, 42, .12);
     border-radius: .5rem;
-    bottom: 4rem;
     color: var(--cms-admin-text);
     max-width: min(22rem, calc(100vw - 2rem));
     padding: 1.25rem;
     position: absolute;
     right: 0;
+    top: calc(100% + .5rem);
+    max-height: min(32rem, calc(100dvh - 8rem));
+    overflow-y: auto;
+    z-index: 1050;
     width: 22rem;
 }
 
@@ -830,9 +871,11 @@ form.bg-white.border,
         overflow: visible;
     }
 
-    .cms-help-widget {
-        bottom: 1rem;
+    .cms-help-panel {
+        position: fixed;
+        top: var(--cms-help-top, 1rem);
         right: 1rem;
+        max-height: calc(100dvh - 2rem);
     }
 
     .cms-media-dropzone {
@@ -883,7 +926,7 @@ form.bg-white.border,
     border: 1px solid var(--cms-admin-border);
     border-radius: 0.75rem;
     color: var(--cms-admin-text);
-    background: #fff;
+    background: var(--cms-admin-surface);
     box-shadow: 0 1rem 3rem #20232640;
 }
 
@@ -933,7 +976,7 @@ form.bg-white.border,
     padding: 0.75rem 0.35rem;
     border: 1px solid var(--cms-admin-border);
     border-radius: 0.4rem;
-    background: #fff;
+    background: var(--cms-admin-surface);
     color: inherit;
     font-size: 0.75rem;
     overflow-wrap: anywhere;
