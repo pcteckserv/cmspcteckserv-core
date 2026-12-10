@@ -74,3 +74,22 @@ Os resultados e limites finais são registados no relatório dessa pasta.
 Nenhuma limpeza foi executada nos dados originais ou em produção. A publicação
 em Git e o resultado do CI são registados no relatório final; publicar não instala
 a versão nos alojamentos.
+
+### Preparação independente do CI
+
+O primeiro CI parou antes dos testes PHP: os metadados do Packagist de
+`PKSA-4hy6-m98j-dz9f` e `PKSA-8qx3-n5y5-vvnd` incluem alternativas sem limite
+superior, que abrangem também versões identificadas como corrigidas pelo autor.
+As fontes oficiais indicam [13.27 como corrigida no primeiro caso](https://github.com/laravel/framework/security/advisories/GHSA-5wcm-3v2w-8362)
+e [11.44.1/12.1.1 no segundo](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4).
+
+O template **exclusivo do host de testes** passa a exigir Laravel `^13.46`.
+Contém apenas duas exceções identificadas, com justificação, aplicáveis ao
+bloqueio de instalação (`audit.ignore`, `apply: block`); continuam visíveis no
+`composer audit`. Não desativa a auditoria, o bloqueio global ou uma família
+inteira de pacotes. Não muda o Composer nem o Laravel dos sites.
+
+Prova com Composer real e repositório oficial: instalação nova resolveu
+Laravel 13.46.0 com código 0; auditoria continuou a reportar precisamente os dois
+IDs de metadados (código 1); a tentativa de resolver Laravel 13.36.0, abrangida por
+outros avisos, continuou bloqueada (código 2). Resultados em `security-proof.json`.

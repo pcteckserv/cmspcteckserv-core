@@ -3,7 +3,7 @@
     "type": "project",
     "require": {
         "php": "^8.3",
-        "laravel/framework": "^13.17",
+        "laravel/framework": "^13.46",
         "pcteckserv/cms-core": "^3.1"
     },
     "require-dev": {
@@ -14,7 +14,23 @@
     "autoload": {
         "psr-4": {"App\\": "app/", "Database\\Factories\\": "database/factories/"}
     },
-    "config": {"allow-plugins": false, "preferred-install": "dist", "sort-packages": true},
+    "config": {
+        "allow-plugins": false,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-4hy6-m98j-dz9f": {
+                    "apply": "block",
+                    "reason": "Test host only, Laravel >=13.46: upstream marks >=13.27 patched; Packagist's unbounded >=12.45 branch also matches patched 13.x. Keep the audit report. https://github.com/laravel/framework/security/advisories/GHSA-5wcm-3v2w-8362"
+                },
+                "PKSA-8qx3-n5y5-vvnd": {
+                    "apply": "block",
+                    "reason": "Test host only, Laravel >=13.46: upstream fixes are 11.44.1/12.1.1; Packagist's standalone >=12 alternative incorrectly includes later patched releases. Keep the audit report. https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4"
+                }
+            }
+        }
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }
