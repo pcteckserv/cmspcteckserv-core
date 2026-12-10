@@ -141,7 +141,7 @@ class BackupContentsTest extends TestCase
         $this->assertNull(BackupRun::find($run->id));
     }
 
-    public function test_remote_failure_preserves_local_copy_and_previous_successful_backups(): void
+    public function test_remote_only_failure_preserves_previous_successful_backups_without_new_local_copy(): void
     {
         Storage::fake('local');
         $plan = BackupPlan::create(['name' => 'Falha remota', 'storage_mode' => 'remote', 'retention_count' => 1, 'retention_days' => null]);
@@ -150,7 +150,7 @@ class BackupContentsTest extends TestCase
         $run = app(BackupManager::class)->create($plan->fresh(), 'database', storageMode: 'remote');
         $this->assertSame('failed', $run->status);
         $this->assertNotNull($old->fresh());
-        Storage::disk('local')->assertExists($run->local_path);
+        $this->assertNull($run->local_path);
         Storage::disk('local')->assertExists('cms-backups/previous.zip');
     }
 

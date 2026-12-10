@@ -35,6 +35,8 @@ return [
         'storage/framework/views',
         'storage/app/cms-backups',
         'storage/app/private/cms-backups',
+        'storage/app/deploy',
+        'storage/app/private/deploy',
         'storage/app/core-updates',
         'storage/app/plugin-updates',
         'bootstrap/cache',

@@ -67,13 +67,14 @@ class BackupManager
                         Event::dispatch(new BackupUploaded($run));
                     } catch (Throwable $exception) {
                         $status = $run->storage_mode === 'remote' ? 'failed' : 'partial';
-                        $run->failure_reason = 'O backup foi criado localmente, mas o envio remoto falhou.'.($exception instanceof RuntimeException ? ' '.$exception->getMessage() : '');
+                        $run->failure_reason = ($run->storage_mode === 'remote'
+                            ? 'O envio remoto falhou. No modo Apenas remoto não é conservada uma cópia local.'
+                            : 'O envio remoto falhou; o backup será conservado localmente.').($exception instanceof RuntimeException ? ' '.$exception->getMessage() : '');
                         report($exception);
                     }
                 }
 
-                // Se o remoto falhar, conservar uma cópia local recuperável, mesmo no modo remoto.
-                if ($run->storage_mode !== 'remote' || $status === 'failed') {
+                if ($run->storage_mode !== 'remote') {
                     $localPath = $this->storeLocal($temporaryFile, $filename);
                 }
 
@@ -91,9 +92,13 @@ class BackupManager
                 ])->save();
 
                 @unlink($temporaryFile);
-                if ($status === 'success') {
+                if (in_array($status, ['success', 'partial', 'failed'], true)) {
                     try {
-                        $this->retention->apply($plan);
+                        if ($status === 'success') {
+                            $this->retention->apply($plan);
+                        } else {
+                            $this->retention->applyFailedLocalCopies($plan);
+                        }
                     } catch (Throwable $exception) {
                         report($exception);
                         BackupAuditLog::create(['action' => 'backups.retention', 'result' => 'failed', 'context' => ['plan_id' => $plan?->id]]);
@@ -245,6 +250,13 @@ class BackupManager
             if (! Storage::disk(config('cms-backups.local_disk', 'local'))->put($path, $stream)) {
                 throw new RuntimeException('Não foi possível guardar o backup local.');
             }
+            if (Storage::disk(config('cms-backups.local_disk', 'local'))->size($path) !== filesize($temporaryFile)) {
+                throw new RuntimeException('O backup local não foi gravado por completo.');
+            }
+        } catch (Throwable $exception) {
+            // This UUID filename belongs solely to this attempt; never leave an incomplete local ZIP.
+            Storage::disk(config('cms-backups.local_disk', 'local'))->delete($path);
+            throw $exception;
         } finally {
             fclose($stream);
         }

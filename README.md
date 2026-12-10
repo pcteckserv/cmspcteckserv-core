@@ -1,5 +1,9 @@
 # CMS PCTECKSERV — Core 3
 
+Core **3.7.1**: backups sempre assíncronos, sem cópia local de reserva no modo
+Apenas remoto, retenção limitada das cópias após falha e comando `config:clear`
+no painel. [Comportamento e atualização](docs/core-3.7.1.md).
+
 Core **3.7.0**: gestor de cronjobs em Sistema, com horários e pausa por tarefa,
 histórico e processamento da fila a partir de um único cron por minuto.
 [Configuração e API dos plugins](docs/CRONJOBS.md) · [Notas da versão](docs/core-3.7.0.md).

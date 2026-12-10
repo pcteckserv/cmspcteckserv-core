@@ -27,6 +27,7 @@ class CreateBackupJob implements ShouldQueue
         public readonly ?int $userId = null,
         public readonly ?string $storageMode = null,
     ) {
+        $this->onConnection(\Pcteckserv\CmsCore\Services\Backups\BackupQueue::connection());
     }
 
     public function backoff(): array

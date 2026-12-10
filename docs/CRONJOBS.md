@@ -39,8 +39,12 @@ segundos entre trabalhos. Um trabalho já iniciado pode demorar até 3600
 segundos; não é interrompido aos 45 segundos. Em Linux, verificar o suporte
 PCNTL e os limites de execução/processos do alojamento para garantir esse timeout.
 
-Suporta a ligação de fila padrão `database` ou `redis`; `sync`/`null` não têm
-fila assíncrona a drenar. Para database, inclui as filas encontradas na tabela
+Suporta a ligação de fila padrão `database` ou `redis`. Desde 3.7.1, quando o
+driver padrão é `sync`, `null`, `deferred`, `background` ou `failover`, os novos
+backups usam a ligação `database` e o processador cron drena essa mesma ligação.
+Exige a ligação database configurada e a tabela da fila instalada; nunca executa
+o backup no processo web como alternativa. Outros jobs mantêm a configuração
+original. Para database, inclui as filas encontradas na tabela
 configurada, pela ordem do trabalho mais antigo. Para Redis, declarar os nomes
 em `cms-cron.queue.queues`. Outras ligações mantêm os seus workers existentes.
 Redis não é certificado por um teste de integração apenas em SQLite/MySQL.

@@ -132,7 +132,12 @@ class BackupsController extends Controller
             'storage_mode' => ['required', 'in:local,remote,local_and_remote'],
         ]);
 
-        CreateBackupJob::dispatch($plan->id, $validated['type'], 'manual', $request->user()?->getAuthIdentifier(), $validated['storage_mode']);
+        try {
+            CreateBackupJob::dispatch($plan->id, $validated['type'], 'manual', $request->user()?->getAuthIdentifier(), $validated['storage_mode']);
+        } catch (Throwable $exception) {
+            report($exception);
+            return back()->with('cms_backups_error', 'Não foi possível colocar o backup na fila. Confirme a configuração da fila e as migrations em Comandos Laravel.');
+        }
         $this->audit('backups.manual.queued', $request);
 
         return back()->with('cms_backups_success', 'Backup colocado em fila de execução.');

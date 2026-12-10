@@ -20,9 +20,9 @@ class ProcessCronQueueCommand extends Command
         }
         $connection = config('queue.default');
         $driver = config('queue.connections.'.$connection.'.driver');
-        if (in_array($driver, ['sync', 'null'], true)) {
-            $this->info('Esta ligação não tem uma fila assíncrona para processar.');
-            return self::SUCCESS;
+        if (in_array($driver, ['sync', 'null', 'deferred', 'background', 'failover'], true)) {
+            $connection = \Pcteckserv\CmsCore\Services\Backups\BackupQueue::connection();
+            $driver = config('queue.connections.'.$connection.'.driver');
         }
         if (! in_array($driver, ['database', 'redis'], true)) {
             $this->error('O processamento pelo cron suporta filas database e redis.');

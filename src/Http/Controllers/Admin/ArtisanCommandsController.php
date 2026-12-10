@@ -90,6 +90,12 @@ class ArtisanCommandsController extends Controller
                 'signature' => 'optimize:clear',
                 'parameters' => [],
             ],
+            'config-clear' => [
+                'label' => 'Limpar cache da configuração',
+                'description' => 'Executa config:clear. As alterações do .env serão lidas nos pedidos seguintes.',
+                'signature' => 'config:clear',
+                'parameters' => [],
+            ],
             'config-cache' => [
                 'label' => 'Recriar cache da configuração',
                 'description' => 'Recria a cache de configuração para produção.',

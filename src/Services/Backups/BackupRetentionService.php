@@ -38,6 +38,31 @@ class BackupRetentionService
         return $deleted;
     }
 
+    public function applyFailedLocalCopies(?BackupPlan $plan): int
+    {
+        if (! $plan) {
+            return 0;
+        }
+        // Bound fallback copies independently: a failed upload must not displace a valid backup.
+        $limit = max(1, (int) ($plan->retention_count ?: 3));
+        $runs = $plan->runs()->where('protected', false)->whereIn('status', ['partial', 'failed'])
+            ->whereNotNull('local_path')->whereNull('remote_path')->latest()->orderByDesc('id')->get();
+        $deleted = 0;
+        foreach ($runs as $index => $run) {
+            if ($index === 0) {
+                continue;
+            }
+            if ($index >= $limit || ($plan->retention_days && $run->created_at->lt(now()->subDays($plan->retention_days)))) {
+                $this->delete($run);
+                $deleted++;
+            }
+        }
+        if ($deleted) {
+            BackupAuditLog::create(['action' => 'backups.retention.failed-local', 'result' => 'success', 'context' => ['plan_id' => $plan->id, 'deleted' => $deleted]]);
+        }
+        return $deleted;
+    }
+
     public function delete(BackupRun $run): void
     {
         if ($run->protected || in_array($run->status, ['pending', 'running'], true)) {
