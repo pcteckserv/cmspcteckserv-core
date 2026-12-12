@@ -188,6 +188,7 @@ Route::middleware('web')->group(function (): void {
             Route::get('/backups/destinations/{destination}/google/callback', [BackupGoogleController::class, 'callback'])->name('backups.google.callback');
             Route::delete('/backups/destinations/{destination}/google', [BackupGoogleController::class, 'disconnect'])->name('backups.google.disconnect');
             Route::put('/backups/destinations/{destination}', [BackupsController::class, 'updateDestination'])->name('backups.destinations.update');
+            Route::post('/backups/destinations/{destination}/storage', [BackupsController::class, 'storageQuota'])->middleware('throttle:backups')->name('backups.destinations.storage');
             Route::post('/backups/destinations/{destination}/test', [BackupsController::class, 'testDestination'])->middleware('throttle:backups')->name('backups.destinations.test');
             Route::put('/backups/plans/{plan}', [BackupsController::class, 'updatePlan'])->name('backups.plans.update');
             Route::post('/backups/plans/{plan}/run', [BackupsController::class, 'run'])->middleware('throttle:backups')->name('backups.plans.run');

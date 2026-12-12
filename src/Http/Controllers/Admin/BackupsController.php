@@ -70,6 +70,9 @@ class BackupsController extends Controller
     public function updateDestination(UpdateBackupDestinationRequest $request, BackupDestination $destination): RedirectResponse
     {
         $destination->fill($request->validated());
+        if ($destination->isDirty(['disk', 'protocol', 'host', 'port', 'username', 'remote_path', 'google_folder_id'])) {
+            $destination->forceFill(['storage_used_bytes' => null, 'storage_checked_at' => null]);
+        }
         if ($destination->isDirty(['google_client_id', 'google_client_secret'])) {
             $destination->google_tokens = null;
             $destination->google_folder_id = null;
@@ -85,6 +88,27 @@ class BackupsController extends Controller
         }
 
         return back()->with('cms_backups_success', 'Destino de backups guardado com sucesso.');
+    }
+
+    public function storageQuota(Request $request, BackupDestination $destination, BackupStorageService $storage): RedirectResponse
+    {
+        Gate::authorize('backups.configure');
+        if ($request->has('storage_limit_gb')) {
+            if (is_string($request->input('storage_limit_gb'))) {
+                $request->merge(['storage_limit_gb' => str_replace(',', '.', $request->input('storage_limit_gb'))]);
+            }
+            $values = $request->validate(['storage_limit_gb' => ['nullable', 'numeric', 'min:0.001', 'max:1000000']]);
+            $destination->forceFill(['storage_limit_bytes' => $values['storage_limit_gb'] === null || $values['storage_limit_gb'] === '' ? null : (int) round((float) $values['storage_limit_gb'] * 1000000000)])->save();
+            $this->audit('backups.destination.quota.updated', $request);
+        }
+        try {
+            $storage->refreshUsage($destination);
+        } catch (Throwable $exception) {
+            report($exception);
+            return back()->with('cms_backups_error', 'Configuração conservada, mas não foi possível verificar a ocupação. Os backups com limite ficam bloqueados até ser possível verificar o destino.');
+        }
+
+        return back()->with('cms_backups_success', 'Limite e ocupação do destino atualizados.');
     }
 
     public function testDestination(Request $request, BackupDestination $destination, BackupStorageService $storage): RedirectResponse

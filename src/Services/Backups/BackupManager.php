@@ -49,6 +49,9 @@ class BackupManager
             Event::dispatch(new BackupStarted($run));
 
             try {
+                if (in_array($run->storage_mode, ['remote', 'local_and_remote'], true) && $plan?->destination) {
+                    $this->storage->assertCapacity($plan->destination);
+                }
                 $filename = $this->filename($plan, $type);
                 $temporaryFile = $this->temporaryFile($filename);
                 $manifest = $this->manifest($plan, $type);
@@ -66,6 +69,10 @@ class BackupManager
                         $remotePath = $this->storage->put($plan->destination, $temporaryFile, $filename);
                         Event::dispatch(new BackupUploaded($run));
                     } catch (Throwable $exception) {
+                        if ($exception instanceof BackupQuotaException) {
+                            // A quota bloqueia a operação inteira, incluindo a cópia local.
+                            throw $exception;
+                        }
                         $status = $run->storage_mode === 'remote' ? 'failed' : 'partial';
                         $run->failure_reason = ($run->storage_mode === 'remote'
                             ? 'O envio remoto falhou. No modo Apenas remoto não é conservada uma cópia local.'

@@ -13,6 +13,11 @@ class BackupStorageService
 
     public function put(BackupDestination $destination, string $localFile, string $filename): string
     {
+        $size = filesize($localFile);
+        if ($size === false) {
+            throw new RuntimeException('Não foi possível determinar o tamanho do backup.');
+        }
+        $this->assertCapacity($destination, $size);
         if ($destination->protocol === 'google') {
             return $this->google->put($destination, $localFile, $filename);
         }
@@ -100,6 +105,43 @@ class BackupStorageService
             if ($path !== null) {
                 $this->delete($destination, $path);
             }
+        }
+    }
+
+    public function refreshUsage(BackupDestination $destination): int
+    {
+        try {
+            if ($destination->protocol === 'google') {
+                $used = $this->google->usage($destination);
+            } elseif (in_array($destination->protocol, ['ftp', 'ftps'], true)) {
+                $used = $this->ftp->usage($destination);
+            } else {
+                $disk = Storage::disk($destination->disk);
+                $used = 0;
+                foreach ($disk->allFiles($destination->remote_path) as $path) {
+                    $used += $disk->size($path);
+                }
+            }
+            $destination->forceFill(['storage_used_bytes' => $used, 'storage_checked_at' => now()])->save();
+
+            return $used;
+        } catch (\Throwable $exception) {
+            $destination->forceFill(['storage_used_bytes' => null, 'storage_checked_at' => null])->save();
+            throw new BackupQuotaException('Não foi possível verificar a ocupação do destino. O backup com limite configurado foi bloqueado.', 0, $exception);
+        }
+    }
+
+    public function assertCapacity(BackupDestination $destination, int $incomingBytes = 0): void
+    {
+        // Consultar sempre o destino: o valor mostrado no painel é apenas informativo.
+        $destination->refresh();
+        $limit = $destination->storage_limit_bytes;
+        if ($limit === null) {
+            return;
+        }
+        $used = $this->refreshUsage($destination);
+        if ($used >= $limit || $incomingBytes > $limit - $used) {
+            throw new BackupQuotaException('Backup bloqueado: o limite de espaço do destino foi atingido ou o backup excede o espaço disponível. Liberte espaço ou aumente o limite.');
         }
     }
 

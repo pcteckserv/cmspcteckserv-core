@@ -11,6 +11,7 @@ class BackupDestination extends Model
     protected $table = 'cms_backup_destinations';
 
     protected $fillable = [
+        'storage_limit_bytes',
         'name',
         'disk',
         'protocol',
@@ -31,6 +32,9 @@ class BackupDestination extends Model
     ];
 
     protected $casts = [
+        'storage_limit_bytes' => 'integer',
+        'storage_used_bytes' => 'integer',
+        'storage_checked_at' => 'datetime',
         'google_client_secret' => 'encrypted',
         'google_tokens' => 'encrypted:array',
         'port' => 'integer',

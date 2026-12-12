@@ -27,6 +27,8 @@
         <div class="alert alert-danger">{{ session('cms_backups_error') }}</div>
     @endif
 
+    @include('cms-core::admin.backups.storage')
+
     <div class="row g-4">
         <div class="col-12 col-xl-6">
             <form class="bg-white border rounded-2 p-4 h-100" method="POST" action="{{ route('admin.backups.destinations.update', $destination) }}">

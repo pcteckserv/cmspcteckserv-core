@@ -55,6 +55,42 @@ class FtpBackupService
         });
     }
 
+    public function usage(BackupDestination $destination): int
+    {
+        $used = 0;
+        $this->withConnection($destination, function ($connection) use ($destination, &$used): void {
+            $scan = function (string $path, int $depth = 0) use ($connection, &$used, &$scan): void {
+                if ($depth > 64) {
+                    throw new RuntimeException('A pasta FTP excede a profundidade permitida.');
+                }
+                $entries = @ftp_mlsd($connection, $path);
+                if ($entries === false) {
+                    throw new RuntimeException('O servidor FTP não permite verificar a ocupação (MLSD).');
+                }
+                foreach ($entries as $entry) {
+                    $name = $entry['name'] ?? '';
+                    $type = $entry['type'] ?? '';
+                    if (in_array($type, ['cdir', 'pdir'], true) || in_array($name, ['.', '..'], true)) {
+                        continue;
+                    }
+                    if ($name === '' || preg_match('~[/\\\\\x00-\x1f]~', $name)) {
+                        throw new RuntimeException('Listagem FTP inválida.');
+                    }
+                    if ($type === 'dir') {
+                        $scan(rtrim($path, '/').'/'.$name, $depth + 1);
+                    } elseif ($type === 'file' && isset($entry['size']) && ctype_digit((string) $entry['size'])) {
+                        $used += (int) $entry['size'];
+                    } else {
+                        throw new RuntimeException('Não foi possível determinar o tamanho de um ficheiro FTP.');
+                    }
+                }
+            };
+            $scan($destination->remote_path);
+        });
+
+        return $used;
+    }
+
     private function withConnection(BackupDestination $destination, callable $callback): void
     {
         if (! extension_loaded('ftp')) {

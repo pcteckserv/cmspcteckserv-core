@@ -142,6 +142,48 @@ class GoogleDriveBackupService
         $this->check($response);
     }
 
+    public function usage(BackupDestination $destination): int
+    {
+        $folder = $destination->google_folder_id;
+        if (! is_string($folder) || ! preg_match('/^[a-zA-Z0-9_-]+$/D', $folder)) {
+            throw new RuntimeException('Ligue uma pasta Google antes de verificar a ocupação.');
+        }
+        $used = 0;
+        $scan = function (string $id, int $depth = 0) use ($destination, &$used, &$scan): void {
+            if ($depth > 64) {
+                throw new RuntimeException('A pasta Google excede a profundidade permitida.');
+            }
+            $page = null;
+            do {
+                $response = $this->request($destination)->get(self::API, array_filter([
+                    'q' => "'$id' in parents and trashed = false",
+                    'fields' => 'nextPageToken,incompleteSearch,files(id,mimeType,size)',
+                    'pageSize' => 1000, 'pageToken' => $page,
+                ]));
+                $this->check($response);
+                if ($response->json('incompleteSearch') || ! is_array($response->json('files'))) {
+                    throw new RuntimeException('A Google não confirmou uma listagem completa.');
+                }
+                foreach ($response->json('files') as $file) {
+                    if (($file['mimeType'] ?? '') === 'application/vnd.google-apps.folder') {
+                        if (! preg_match('/^[a-zA-Z0-9_-]+$/D', $file['id'] ?? '')) {
+                            throw new RuntimeException('Pasta Google inválida.');
+                        }
+                        $scan($file['id'], $depth + 1);
+                    } elseif (isset($file['size']) && ctype_digit((string) $file['size'])) {
+                        $used += (int) $file['size'];
+                    } else {
+                        throw new RuntimeException('A Google não confirmou o tamanho de um ficheiro.');
+                    }
+                }
+                $page = $response->json('nextPageToken');
+            } while ($page);
+        };
+        $scan($folder);
+
+        return $used;
+    }
+
     private function request(BackupDestination $destination): PendingRequest
     {
         $tokens = $destination->google_tokens ?: [];

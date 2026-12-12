@@ -1,5 +1,9 @@
 # CMS PCTECKSERV — Core 3
 
+Core **3.8.2**: limite de espaço por destino de backups, medição da ocupação e
+bloqueio de arquivos que não cabem. A ajuda mantém-se junto de «Ver site» mesmo
+com o CSS compilado anterior. [Comportamento, atualização e validação](docs/validacao-backup-quota-3.8.2.md).
+
 Core **3.8.1**: limpeza horária dos registos técnicos do cron e dos sinais dos
 backups, com retenção predefinida de dois dias e preservação do último estado.
 [Retenção e atualização](docs/core-3.8.1.md).
